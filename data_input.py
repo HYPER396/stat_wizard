@@ -1,11 +1,19 @@
 # data_input.py
 # Handles all data collection from the user — either typed manually or loaded from a CSV file.
 
+import sys
 import pandas as pd
 from rich.console import Console
 from rich.table import Table
 
 console = Console()
+
+
+def _quit_if_asked(raw):
+    """Exits the program cleanly if the user typed q, quit, or exit."""
+    if raw.strip().lower() in ("q", "quit", "exit"):
+        console.print("\n[bold]Goodbye! Good luck with your stats.[/bold]")
+        sys.exit(0)
 
 
 # ─────────────────────────────────────────────
@@ -20,6 +28,7 @@ def get_numbers_from_user(prompt="Enter your data (comma-separated numbers): "):
     """
     while True:
         raw = input(prompt).strip()
+        _quit_if_asked(raw)
         try:
             # Split on commas, strip whitespace from each part, convert to float
             values = [float(x.strip()) for x in raw.split(",") if x.strip() != ""]
@@ -47,7 +56,8 @@ def load_csv(filepath=None):
     If no filepath is given, prompts the user to enter one.
     """
     if filepath is None:
-        filepath = input("Enter the path to your CSV file: ").strip()
+        filepath = input("Enter the path to your CSV file (or q to quit): ").strip()
+        _quit_if_asked(filepath)
 
     try:
         df = pd.read_csv(filepath)
@@ -85,7 +95,9 @@ def pick_column(df, prompt="Select a column by number: "):
 
     while True:
         try:
-            choice = int(input(prompt).strip())
+            raw = input(prompt).strip()
+            _quit_if_asked(raw)
+            choice = int(raw)
             if 1 <= choice <= len(df.columns):
                 col_name = df.columns[choice - 1]
                 series = df[col_name]
@@ -136,7 +148,9 @@ def get_integer(prompt, min_val=0, max_val=None):
     """
     while True:
         try:
-            value = int(input(prompt).strip())
+            raw = input(prompt).strip()
+            _quit_if_asked(raw)
+            value = int(raw)
             if value < min_val:
                 console.print(f"[red]Value must be at least {min_val}.[/red]")
                 continue
@@ -155,7 +169,9 @@ def get_float(prompt, min_val=None, max_val=None):
     """
     while True:
         try:
-            value = float(input(prompt).strip())
+            raw = input(prompt).strip()
+            _quit_if_asked(raw)
+            value = float(raw)
             if min_val is not None and value < min_val:
                 console.print(f"[red]Value must be at least {min_val}.[/red]")
                 continue

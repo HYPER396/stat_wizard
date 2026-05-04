@@ -2,6 +2,7 @@
 # Guides the user through a series of questions to determine which statistical test to run.
 # Each question offers numbered options so the user just types 1, 2, or 3.
 
+import sys
 from rich.console import Console
 from rich.panel import Panel
 
@@ -18,9 +19,13 @@ def ask(question, options):
     console.print(f"\n[bold yellow]{question}[/bold yellow]")
     for i, opt in enumerate(options, start=1):
         console.print(f"  [cyan]{i}[/cyan]  {opt}")
+    console.print(f"  [dim]q  Quit[/dim]")
 
     while True:
         raw = input("Your choice: ").strip()
+        if raw.lower() in ("q", "quit", "exit"):
+            console.print("\n[bold]Goodbye! Good luck with your stats.[/bold]")
+            sys.exit(0)
         try:
             choice = int(raw)
             if 1 <= choice <= len(options):

@@ -52,15 +52,19 @@ def choose_input_method():
     console.print("[bold]How would you like to provide your data?[/bold]")
     console.print("  [cyan]1[/cyan]  Type numbers manually")
     console.print("  [cyan]2[/cyan]  Load from a CSV file")
+    console.print("  [dim]q  Quit[/dim]")
 
     while True:
-        raw = input("Your choice (1 or 2): ").strip()
-        if raw == "1":
+        raw = input("Your choice (1, 2, or q): ").strip()
+        if raw.lower() in ("q", "quit", "exit"):
+            console.print("\n[bold]Goodbye! Good luck with your stats.[/bold]")
+            sys.exit(0)
+        elif raw == "1":
             return "manual"
         elif raw == "2":
             return "csv"
         else:
-            console.print("[red]Please enter 1 or 2.[/red]")
+            console.print("[red]Please enter 1, 2, or q.[/red]")
 
 
 def get_single_dataset(method, label="your data"):
@@ -202,7 +206,10 @@ def _get_alpha():
     Asks the user for a significance level.
     Defaults to 0.05 if they just press Enter.
     """
-    raw = input("\nSignificance level α (press Enter for default 0.05): ").strip()
+    raw = input("\nSignificance level α (press Enter for default 0.05, or q to quit): ").strip()
+    if raw.lower() in ("q", "quit", "exit"):
+        console.print("\n[bold]Goodbye! Good luck with your stats.[/bold]")
+        sys.exit(0)
     if raw == "":
         return 0.05
     try:
@@ -294,23 +301,27 @@ def main():
         return
 
     # Normal interactive mode
-    while True:
-        # Step 1: How does the user want to provide data?
-        input_method = choose_input_method()
+    try:
+        while True:
+            # Step 1: How does the user want to provide data?
+            input_method = choose_input_method()
 
-        # Step 2: Walk through the decision tree to pick a test
-        test_name = run_decision_tree()
-        console.print(f"\n[bold green]Selected test:[/bold green] {test_name.replace('_', ' ').title()}")
+            # Step 2: Walk through the decision tree to pick a test
+            test_name = run_decision_tree()
+            console.print(f"\n[bold green]Selected test:[/bold green] {test_name.replace('_', ' ').title()}")
 
-        # Step 3: Collect data and run the test
-        run_test(test_name, input_method)
+            # Step 3: Collect data and run the test
+            run_test(test_name, input_method)
 
-        # Step 4: Ask if the user wants to run another test
-        console.print()
-        again = input("Run another test? (y/n): ").strip().lower()
-        if again != "y":
-            console.print("\n[bold]Goodbye! Good luck with your stats.[/bold]")
-            break
+            # Step 4: Ask if the user wants to run another test
+            console.print()
+            again = input("Run another test? (y/n/q): ").strip().lower()
+            if again not in ("y",):
+                console.print("\n[bold]Goodbye! Good luck with your stats.[/bold]")
+                break
+    except KeyboardInterrupt:
+        # Handles Ctrl+C pressed at any point
+        console.print("\n\n[bold]Interrupted. Goodbye![/bold]")
 
 
 # This guard means the script only runs when called directly,
